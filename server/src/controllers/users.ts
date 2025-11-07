@@ -14,6 +14,7 @@ export const listUsers = async (_req: Request, res: Response) => {
         employeeId: true,
         employee: {
           select:{
+            id: true,
             official: {
               select: {
                 firstName: true,
@@ -55,6 +56,7 @@ export const getUserByEmployeeId = async (req: Request, res: Response) => {
         employeeId: true,
         employee: {
           select:{
+            id: true,
             official: {
               select: {
                 firstName: true,

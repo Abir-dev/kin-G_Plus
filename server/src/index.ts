@@ -13,6 +13,7 @@ import roleAssignmentRouter from './routers/roleAssignment'
 import payrollRouter from './routers/payroll'
 import auditReportRouter from './routers/auditReport'
 import awardsRouter from './routers/awards'
+import expenseClaimRouter from './routers/expenseClaim'
 
 dotenv.config()
 
@@ -59,6 +60,7 @@ app.use('/api/roles', roleAssignmentRouter)
 app.use('/api/payroll', payrollRouter)
 app.use('/api/audit-reports', auditReportRouter)
 app.use('/api/awards', awardsRouter)
+app.use('/api/expense-claims', expenseClaimRouter)
 
 
 app.listen(PORT,()=>{

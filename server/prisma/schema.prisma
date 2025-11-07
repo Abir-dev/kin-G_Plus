@@ -164,6 +164,7 @@ model Employee {
   leaveBalance       LeaveBalance?
   payslips           Payslip[]
   expenseClaims      ExpenseClaim[]
+  expenseClaimsForApproval ExpenseClaim[] @relation("ExpenseClaimReportingManager")
   performanceReviews PerformanceReview[]
   goals              Goal[]
   okrs               OKR[]
@@ -461,11 +462,9 @@ model ExpenseClaim {
   category                String
   amount                  Float
   description             String
-  date                    DateTime
   status                  ExpenseStatus @default(pending)
-  approver                String?
+  reportingManagerId      String?
   receipts                String[] // Array of URLs
-  reportingManager        String?
   fromDate                DateTime?
   toDate                  DateTime?
   location                String?
@@ -474,10 +473,25 @@ model ExpenseClaim {
   percentageOfOfficialUse Float         @default(100)
   vendor                  String?
   comment                 String?
+  createdAt               DateTime?      @default(now())
 
-  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  employee         Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  reportingManager Employee? @relation("ExpenseClaimReportingManager", fields: [reportingManagerId], references: [id], onDelete: Cascade)
+  expensePaid      ExpensePaid?
 
   @@map("expense_claims")
+}
+
+model ExpensePaid {
+  id            String   @id @default(cuid())
+  expenseClaimId String  @unique
+  bills         String[] // Array of URLs for paid bills
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  expenseClaim ExpenseClaim @relation(fields: [expenseClaimId], references: [id], onDelete: Cascade)
+
+  @@map("expense_paid")
 }
 
 model PerformanceReview {
