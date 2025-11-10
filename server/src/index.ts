@@ -15,7 +15,11 @@ import auditReportRouter from './routers/auditReport'
 import awardsRouter from './routers/awards'
 import expenseClaimRouter from './routers/expenseClaim'
 
-dotenv.config()
+dotenv.config(
+  {
+    quiet: true
+  }
+)
 
 const app = express()
 const PORT = process.env.PORT || 5001

@@ -547,8 +547,8 @@ const Teams: React.FC<TeamsPageProps> = () => {
     
     const nodeWidth = isMobile ? 200 : 300;
     const nodeHeight = isMobile ? 140 : 180;
-    const levelHeight = isMobile ? 220 : 280; // Increased vertical spacing
-    const siblingSpacing = isMobile ? 280 : 380; // Increased horizontal spacing between siblings
+    const levelHeight = isMobile ? 180 : 220; // Vertical spacing between levels
+    const siblingSpacing = isMobile ? 220 : 280; // Horizontal spacing between siblings
     const minSubtreeWidth = nodeWidth + siblingSpacing; // Minimum width for a subtree
 
     // First pass: Calculate the width each subtree needs
@@ -1174,28 +1174,42 @@ const Teams: React.FC<TeamsPageProps> = () => {
           </div>
         </div>
 
-        {/* Enhanced Connection Lines with better flowchart structure */}
-        {isExpanded && hasChildren && (
-          <svg
-            className="absolute pointer-events-none"
-            style={{
-              left: 0,
-              top: 0,
-              width: "100%",
-              height: "100%",
-              zIndex: 1,
-            }}
-          >
-            {node.children.map((child, index) => {
-              const startX = node.x + node.width / 2;
-              const startY = node.y + node.height;
-              const endX = child.x + child.width / 2;
-              const endY = child.y;
+        {/* Enhanced Connection Lines with dotted pattern matching tree structure */}
+        {isExpanded && hasChildren && (() => {
+          // Calculate bounding box for this node and all its children
+          const validChildren = node.children.filter(child => child && child.employee);
+          if (validChildren.length === 0) return null;
+          
+          const minX = Math.min(node.x, ...validChildren.map(c => c.x));
+          const minY = Math.min(node.y, ...validChildren.map(c => c.y));
+          const maxX = Math.max(node.x + node.width, ...validChildren.map(c => c.x + c.width));
+          const maxY = Math.max(node.y + node.height, ...validChildren.map(c => c.y + c.height));
+          
+          const svgWidth = maxX - minX + 100; // Add padding
+          const svgHeight = maxY - minY + 100; // Add padding
+          
+          return (
+            <svg
+              className="absolute pointer-events-none"
+              style={{
+                left: `${minX - 50}px`,
+                top: `${minY - 50}px`,
+                width: `${svgWidth}px`,
+                height: `${svgHeight}px`,
+                zIndex: 1,
+              }}
+              viewBox={`${minX - 50} ${minY - 50} ${svgWidth} ${svgHeight}`}
+              preserveAspectRatio="none"
+            >
+              {validChildren.map((child, index) => {
+                const startX = node.x + node.width / 2;
+                const startY = node.y + node.height;
+                const endX = child.x + child.width / 2;
+                const endY = child.y;
 
               // Create more sophisticated curved lines for flowchart structure
               const deltaY = endY - startY;
               const deltaX = endX - startX;
-              const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
               
               // Control points for smooth curves - improved for better visual flow
               const controlPoint1X = startX;
@@ -1203,109 +1217,25 @@ const Teams: React.FC<TeamsPageProps> = () => {
               const controlPoint2X = endX;
               const controlPoint2Y = endY - deltaY * 0.4;
 
-              // Create gradient for the line
-              const gradientId = `gradient-${node.employee.id}-${index}`;
-              const shadowGradientId = `shadow-${node.employee.id}-${index}`;
-
               return (
-                <g key={index}>
-                  {/* Gradient definitions */}
-                  <defs>
-                    <linearGradient
-                      id={gradientId}
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.9" />
-                      <stop
-                        offset="50%"
-                        stopColor="#8b5cf6"
-                        stopOpacity="0.7"
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="#06b6d4"
-                        stopOpacity="0.9"
-                      />
-                    </linearGradient>
-                    <linearGradient
-                      id={shadowGradientId}
-                      x1="0%"
-                      y1="0%"
-                      x2="100%"
-                      y2="100%"
-                    >
-                      <stop offset="0%" stopColor="#1e40af" stopOpacity="0.3" />
-                      <stop
-                        offset="50%"
-                        stopColor="#7c3aed"
-                        stopOpacity="0.2"
-                      />
-                      <stop
-                        offset="100%"
-                        stopColor="#0891b2"
-                        stopOpacity="0.3"
-                      />
-                    </linearGradient>
-                  </defs>
-                  
-                  {/* Main curved path with dashed line */}
+                <g key={`${node.employee.id}-${child.employee.id}-${index}`}>
+                  {/* Main curved path with dotted line matching tree structure */1}
                   <path
                     d={`M ${startX} ${startY} C ${controlPoint1X} ${controlPoint1Y} ${controlPoint2X} ${controlPoint2Y} ${endX} ${endY}`}
-                    stroke="#3b82f6"
-                    strokeWidth={isMobile ? "3" : "4"}
-                    strokeDasharray={isMobile ? "6,3" : "10,5"}
+                    stroke="#9ca3af"
+                    strokeWidth={isMobile ? "2" : "2.5"}
+                    strokeDasharray={isMobile ? "4,6" : "5,8"}
                     fill="none"
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                  />
-                  
-                  {/* Arrow head with solid fill for better visibility */}
-                  <path
-                    d={`M ${endX - 10} ${endY - 10} L ${endX} ${endY} L ${
-                      endX - 10
-                    } ${endY + 10}`}
-                    stroke="none"
-                    fill="#3b82f6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                  
-                  {/* Enhanced shadow effect with dashed pattern */}
-                  <path
-                    d={`M ${startX} ${startY} C ${controlPoint1X} ${controlPoint1Y} ${controlPoint2X} ${controlPoint2Y} ${endX} ${endY}`}
-                    stroke={`url(#${shadowGradientId})`}
-                    strokeWidth={isMobile ? "6" : "7"}
-                    strokeDasharray={isMobile ? "6,3" : "10,5"}
-                    fill="none"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity="0.3"
-                    filter="blur(2px)"
-                  />
-                  
-                  {/* Connection flow indicator dots */}
-                  <circle
-                    cx={startX + (endX - startX) * 0.25}
-                    cy={startY + (endY - startY) * 0.25}
-                    r="3"
-                    fill="#3b82f6"
-                    opacity="0.9"
-                  />
-                  <circle
-                    cx={startX + (endX - startX) * 0.75}
-                    cy={startY + (endY - startY) * 0.75}
-                    r="3"
-                    fill="#3b82f6"
-                    opacity="0.9"
+                    opacity="0.6"
                   />
                 </g>
               );
-            })}
-          </svg>
-        )}
+              })}
+            </svg>
+          );
+        })()}
 
         {/* Render Children */}
         {isExpanded && hasChildren && (
