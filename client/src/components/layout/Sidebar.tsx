@@ -34,6 +34,7 @@ import {
   ChevronDown,
   Sparkles,
   Award,
+  CalendarIcon,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -222,6 +223,12 @@ const navigationItems: NavItem[] = [
       { title: "Certificates", url: "/awards?tab=certificates" },
       { title: "Achievements", url: "/awards?tab=achievements" },
     ],
+  },
+  {
+    title: "Holiday Management",
+    url: "/holidays",
+    icon: CalendarIcon,
+    roles: ["global_admin"],
   },
   // {
   //   title: "Settings",

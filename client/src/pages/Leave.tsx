@@ -10,7 +10,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { indianHolidays2025 } from "@/data/mockData";
 import {
   Calendar as CalendarIcon,
   Plus,
@@ -37,6 +36,7 @@ import {
   getPendingApprovals,
   getTeamLeaveRequests,
 } from "@/api/leave";
+import { getHolidays } from "@/api/holidays";
 
 const Leave: React.FC = () => {
   const { user } = useAuth();
@@ -62,6 +62,7 @@ const Leave: React.FC = () => {
     paternity: 0,
     total: 0,
   });
+  const [holidays, setHolidays] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const handleLeaveApplication = async (leaveData: any) => {
@@ -226,6 +227,15 @@ const Leave: React.FC = () => {
     }
   };
 
+  const loadHolidays = async () => {
+    try {
+      const data = await getHolidays();
+      setHolidays(data);
+    } catch (e) {
+      console.error("Failed to load holidays:", e);
+    }
+  };
+
   useEffect(() => {
     const loadData = async () => {
       setLoading(true);
@@ -234,6 +244,7 @@ const Leave: React.FC = () => {
         loadMyLeaveRequests(),
         loadTeamLeaveRequests(),
         loadEmployees(),
+        loadHolidays(),
       ]);
       setLoading(false);
     };
@@ -365,7 +376,7 @@ const Leave: React.FC = () => {
       <Tabs value={activeTab} onValueChange={onTabChange} className="space-y-4">
         <TabsList
           className={`grid w-full ${
-            canSeeTeamTab ? "grid-cols-3" : "grid-cols-2"
+            canSeeTeamTab ? "grid-cols-4" : "grid-cols-3"
           }`}
         >
           <TabsTrigger value="requests">My Requests</TabsTrigger>
@@ -373,6 +384,7 @@ const Leave: React.FC = () => {
             <TabsTrigger value="team">Team Requests</TabsTrigger>
           )}
           <TabsTrigger value="holidays">Holiday Calendar</TabsTrigger>
+          <TabsTrigger value="holidayList">Holidays</TabsTrigger>
         </TabsList>
 
         <TabsContent value="requests">
@@ -560,10 +572,80 @@ const Leave: React.FC = () => {
 
         <TabsContent value="holidays">
           <HolidayCalendar
-            holidays={indianHolidays2025 as any}
+            holidays={holidays.map((h: any) => ({
+              date: h.date.split('T')[0],
+              name: h.name,
+              description: h.description,
+              dayOfWeek: h.dayOfWeek,
+              type: 'national' as const,
+            }))}
             selectedDate={selectedHolidayDate}
             onDateSelect={setSelectedHolidayDate}
           />
+        </TabsContent>
+
+        <TabsContent value="holidayList">
+          <Card>
+            <CardHeader>
+              <CardTitle>Company Holidays</CardTitle>
+              <CardDescription>
+                List of all company holidays for reference
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {loading ? (
+                <div className="text-center py-8">Loading...</div>
+              ) : holidays.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No holidays available
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {holidays
+                    .sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime())
+                    .map((holiday: any) => {
+                      const holidayDate = new Date(holiday.date);
+                      const dayOfMonth = holidayDate.getDate();
+                      return (
+                        <div
+                          key={holiday.id}
+                          className="flex items-center justify-between p-4 border rounded-lg hover:bg-muted/50 transition-colors"
+                        >
+                          <div className="flex items-center gap-4">
+                            <div className="flex flex-col items-center justify-center bg-primary/10 rounded-lg p-3 min-w-[70px]">
+                              <div className="text-xl font-bold text-primary">
+                                {dayOfMonth}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {holidayDate.toLocaleDateString('en-US', { month: 'short' })}
+                              </div>
+                            </div>
+                            <div className="flex-1">
+                              <h3 className="font-semibold text-lg">{holiday.name}</h3>
+                              <p className="text-sm text-muted-foreground">
+                                {holiday.dayOfWeek}
+                              </p>
+                              {holiday.description && (
+                                <p className="text-sm text-gray-600 mt-1">
+                                  {holiday.description}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+                          <Badge variant="outline">
+                            {holidayDate.toLocaleDateString('en-US', {
+                              year: 'numeric',
+                              month: 'long',
+                              day: 'numeric'
+                            })}
+                          </Badge>
+                        </div>
+                      );
+                    })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 

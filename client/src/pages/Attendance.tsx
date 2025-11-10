@@ -30,6 +30,7 @@ import { AttendanceReports } from "@/components/attendance/AttendanceReports";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { approveAttendance, getMyAttendance, getPendingApprovals, rejectAttendance, attendanceClockIn, attendanceClockOut, attendancePause, attendanceResume, attendanceSubmit, getApprovedAttendances } from "@/api/employees";
+import { getHolidays } from "@/api/holidays";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const Attendance: React.FC = () => {
@@ -42,6 +43,7 @@ const Attendance: React.FC = () => {
   const [approvedAttendances, setApprovedAttendances] = useState<any[]>([]);
   const [employees, setEmployees] = useState<any[]>([]);
   const [approvals, setApprovals] = useState<any[]>([]);
+  const [holidays, setHolidays] = useState<any[]>([]);
   const [timestampsModal, setTimestampsModal] = useState<{ open: boolean; attendance: any | null }>({ open: false, attendance: null });
   const [isClockOutModalOpen, setIsClockOutModalOpen] = useState(false);
   const [historySelectedDate, setHistorySelectedDate] = useState<
@@ -199,6 +201,18 @@ const Attendance: React.FC = () => {
     };
     loadApprovedAttendances();
   }, [user]);
+
+  useEffect(() => {
+    const loadHolidaysData = async () => {
+      try {
+        const data = await getHolidays();
+        setHolidays(data);
+      } catch (e) {
+        console.error('Failed to load holidays:', e);
+      }
+    };
+    loadHolidaysData();
+  }, []);
 
   // Calculate today's attendance data from approved attendances
   const todayAttendanceData = useMemo(() => {
@@ -687,6 +701,7 @@ const Attendance: React.FC = () => {
             selectedDate={historySelectedDate}
             onDateSelect={setHistorySelectedDate}
             employees={[]}
+            holidays={holidays}
           />
         </TabsContent>
 

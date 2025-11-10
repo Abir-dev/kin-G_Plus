@@ -14,6 +14,7 @@ import payrollRouter from './routers/payroll'
 import auditReportRouter from './routers/auditReport'
 import awardsRouter from './routers/awards'
 import expenseClaimRouter from './routers/expenseClaim'
+import holidayRouter from './routers/holidays'
 
 dotenv.config(
   {
@@ -65,7 +66,7 @@ app.use('/api/payroll', payrollRouter)
 app.use('/api/audit-reports', auditReportRouter)
 app.use('/api/awards', awardsRouter)
 app.use('/api/expense-claims', expenseClaimRouter)
-
+app.use('/api/holidays', holidayRouter)
 
 app.listen(PORT,()=>{
     logger.info(`Server is running on port ${PORT}`)

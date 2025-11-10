@@ -26,6 +26,7 @@ import TestFlow from "@/pages/TestFlow";
 import Teams from "@/pages/Teams";
 import AuditReport from "@/pages/AuditReport";
 import AwardsAndCelebration from "@/pages/AwardsAndCelebration";
+import HolidayManagement from "@/pages/HolidayManagement";
 import NotFound from "@/pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,7 @@ const AppRoutes = () => {
         <Route path="/reports" element={<Reports />} />
         <Route path="/audit-report" element={<AuditReport />} />
         <Route path="/awards" element={<AwardsAndCelebration />} />
+        <Route path="/holidays" element={<HolidayManagement />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="/teams" element={<Teams />} />
         <Route path="/test" element={<TestFlow />} />

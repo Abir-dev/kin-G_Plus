@@ -19,6 +19,14 @@ interface AttendanceDay {
   timestamps?: Array<{ startTime: string; endTime?: string | null }>;
 }
 
+interface Holiday {
+  id: string;
+  date: string;
+  name: string;
+  description: string;
+  dayOfWeek: string;
+}
+
 interface AttendanceCalendarProps {
   attendanceData: AttendanceDay[];
   selectedDate: Date | undefined;
@@ -30,13 +38,15 @@ interface AttendanceCalendarProps {
     name: string;
     department: string;
   }>;
+  holidays?: Holiday[];
 }
 
 export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
   attendanceData,
   selectedDate,
   onDateSelect,
-  employees = []
+  employees = [],
+  holidays = []
 }) => {
   const [currentMonth, setCurrentMonth] = useState<Date>(new Date());
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -49,6 +59,20 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
     existing.push(day);
     attendanceMap.set(day.date, existing);
   });
+
+  // Create a map of holidays by date for easy lookup
+  const holidayMap = new Map<string, Holiday>();
+  holidays.forEach(holiday => {
+    const holidayDate = new Date(holiday.date);
+    const dateString = holidayDate.toISOString().split('T')[0];
+    holidayMap.set(dateString, holiday);
+  });
+
+  // Function to check if a date is a holiday
+  const isHoliday = (date: Date): Holiday | null => {
+    const dateString = date.toISOString().split('T')[0];
+    return holidayMap.get(dateString) || null;
+  };
 
   // Function to get attendance status for a specific date
   const getAttendanceStatus = (date: Date): 'present' | 'absent' | null => {
@@ -267,11 +291,15 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
                 const isSelected = selectedDate && date.toDateString() === selectedDate.toDateString();
                 const attendanceStatus = getAttendanceStatus(date);
                 const dateStats = getDateStats(date);
+                const holiday = isHoliday(date);
                 
                 let dayClass = "p-4 text-center border rounded-lg cursor-pointer transition-colors hover:bg-muted/50";
                 let statusIndicator = null;
                 
-                if (attendanceStatus === 'present') {
+                if (holiday) {
+                  dayClass += " bg-purple-100 border-purple-300 hover:bg-purple-200";
+                  statusIndicator = <div className="h-4 w-4 rounded-full bg-purple-600 mx-auto mb-1"></div>;
+                } else if (attendanceStatus === 'present') {
                   dayClass += " bg-green-100 border-green-300 hover:bg-green-200";
                   statusIndicator = <CheckCircle className="h-4 w-4 text-green-600 mx-auto mb-1" />;
                 } else if (attendanceStatus === 'absent') {
@@ -337,7 +365,25 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               })}</h3>
               
               {(() => {
+                const holiday = isHoliday(selectedDate);
                 const details = getAttendanceDetails(selectedDate);
+                
+                // Show holiday information if it's a holiday
+                if (holiday) {
+                  return (
+                    <div className="p-4 bg-purple-50 border border-purple-200 rounded-lg">
+                      <div className="flex items-start gap-3">
+                        <div className="h-4 w-4 rounded-full bg-purple-600 flex-shrink-0 mt-1"></div>
+                        <div>
+                          <h4 className="font-semibold text-purple-900">{holiday.name}</h4>
+                          <p className="text-sm text-purple-700 mt-1">{holiday.description}</p>
+                          <p className="text-xs text-purple-600 mt-2">{holiday.dayOfWeek}</p>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+                
                 if (details && details.length > 0) {
                   return (
                     <div className="space-y-4">
@@ -424,7 +470,7 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
           <CardTitle>Calendar Legend</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
             <div className="flex items-center space-x-2">
               <div className="w-4 h-4 rounded bg-green-500"></div>
               <span className="text-sm">Present</span>
@@ -433,7 +479,10 @@ export const AttendanceCalendar: React.FC<AttendanceCalendarProps> = ({
               <div className="w-4 h-4 rounded bg-red-500"></div>
               <span className="text-sm">Absent</span>
             </div>
-            {/* Late and Half Day removed */}
+            <div className="flex items-center space-x-2">
+              <div className="w-4 h-4 rounded-full bg-purple-600"></div>
+              <span className="text-sm">Holiday</span>
+            </div>
           </div>
         </CardContent>
       </Card>

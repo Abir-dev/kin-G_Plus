@@ -771,3 +771,16 @@ model Award {
   @@index([recipientId])
   @@index([celebrationDate])
 }
+
+model Holiday {
+  id          String   @id @default(cuid())
+  date        DateTime @unique // Holiday date (normalized to start of day)
+  name        String   // Holiday name
+  description String   // Holiday description
+  dayOfWeek   String   // Day of the week (Monday, Tuesday, etc.)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([date])
+  @@map("holidays")
+}
