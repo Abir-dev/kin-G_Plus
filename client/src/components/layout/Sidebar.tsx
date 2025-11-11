@@ -35,8 +35,11 @@ import {
   Sparkles,
   Award,
   CalendarIcon,
+  Moon,
+  Sun,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
+import { useTheme } from "@/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -242,6 +245,7 @@ export function AppSidebar() {
   const { state, setOpenMobile } = useSidebar();
   const location = useLocation();
   const { user } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const isMobile = useIsMobile();
   const currentPath = location.pathname;
   const [expanded, setExpanded] = React.useState<Record<string, boolean>>({});
@@ -416,8 +420,8 @@ export function AppSidebar() {
         {!isCollapsed && user && (
           <div className="mt-auto p-4">
             <div className="rounded-xl bg-card/60 backdrop-blur-sm border border-border/40 shadow-sm p-3">
-              <div className="flex items-center space-x-3">
-                <div className="relative">
+              <div className="flex items-center gap-3">
+                <div className="relative flex-shrink-0">
                   <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary via-primary to-primary-dark text-primary-foreground flex items-center justify-center text-sm font-bold shadow-md">
                     {user?.name
                       .split(" ")
@@ -436,11 +440,20 @@ export function AppSidebar() {
                   <p className="text-xs text-muted-foreground truncate">
                     {user.position}
                   </p>
-                  <div className="flex items-center space-x-1 mt-1">
-                    <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-                    <span className="text-xs text-green-600 font-medium">Active</span>
-                  </div>
                 </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleTheme}
+                  className="h-8 w-8 flex-shrink-0 text-foreground/70 hover:bg-foreground/10 hover:text-foreground transition-all duration-200 rounded-lg"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="h-4 w-4" />
+                  ) : (
+                    <Moon className="h-4 w-4" />
+                  )}
+                  <span className="sr-only">Toggle theme</span>
+                </Button>
               </div>
             </div>
           </div>
